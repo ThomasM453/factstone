@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (tools)
+        run: python -m unittest discover -s tools -p "test_*.py"
+      - name: Unit tests (scripts)
+        run: python -m unittest discover -s scripts -p "test_*.py"
+      - name: Checker on the demo library
+        run: python tools/check_library.py examples/demo-library
+      - name: Search smoke test on the demo library
+        run: python -B tools/search_library.py --root examples/demo-library search "retry after rate limit"
+
+  deny-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No e-mail addresses, keys or home-folder paths in the tree
+        run: python scripts/deny_scan.py .

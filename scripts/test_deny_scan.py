@@ -1,0 +1,95 @@
+"""Tests for deny_scan.py (written before it). Run: python -m unittest discover -s scripts -p "test_*.py"."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import deny_scan as ds  # noqa: E402  (fails until the script exists: expected first run)
+
+
+class DenyScanTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(text.encode("utf-8"))
+
+    def hits(self, terms=()):
+        return [(h.path, h.rule) for h in ds.scan(self.root, terms)]
+
+    def test_clean_tree_has_no_hits(self):
+        self.write("a.md", "Plain text with https://example.org/x and noreply@example.com and the word desk-sk-free.\n")
+        self.assertEqual(self.hits(), [])
+
+    def test_generic_shapes_are_caught(self):
+        cases = {"email.md": "write to jane.doe@" + "company.io today",
+                 "aws.md": "key AKIA" + "ABCDEFGHIJKLMNOP",
+                 "openai.md": "sk-" + "a" * 24,
+                 "gh.md": "ghp_" + "b" * 36,
+                 "pem.md": "-----BEGIN RSA " + "PRIVATE KEY-----",
+                 "win.md": "C:\\" + "Users\\jdoe\\notes.md",
+                 "posix.md": "/" + "home/jdoe/notes.md",
+                 "mac.md": "/" + "Users/jdoe/notes.md"}
+        for name, text in cases.items():
+            self.write(name, text + "\n")
+        found = {path for path, _ in self.hits()}
+        self.assertEqual(found, set(cases))
+
+    def test_private_terms_are_whole_word_and_case_sensitive(self):
+        self.write("a.md", "Acme ran it.\n")
+        self.write("b.md", "Acmeville and acme are different words.\n")
+        self.assertEqual(self.hits(["Acme"]), [("a.md", "term")])
+
+    def test_terms_file_lines_and_comments(self):
+        f = self.root.parent / (self.root.name + "-terms.txt")
+        f.write_text("# private list\nAcme\n\n  Zed  \n", encoding="utf-8")
+        try:
+            self.assertEqual(ds.load_terms(f), ["Acme", "Zed"])
+        finally:
+            f.unlink()
+
+    def test_binary_git_and_skipped_folders_ignored(self):
+        self.write(".git/config", "jane.doe@" + "company.io\n")
+        self.write("tools/__pycache__/x.pyc", "jane.doe@" + "company.io\n")
+        (self.root / "img.png").write_bytes(b"\x89PNG\x00jane.doe@" + b"company.io")
+        self.assertEqual(self.hits(), [])
+
+    def test_report_never_prints_the_term(self):
+        self.write("a.md", "Acme ran it.\n")
+        text = ds.render(ds.scan(self.root, ["Acme"]))
+        self.assertIn("a.md:1", text)
+        self.assertNotIn("Acme", text)
+
+    def test_image_names_and_git_remotes_are_not_emails(self):
+        self.write("a.md", "logo@2x.png and git@" + "github.com:owner/repo.git and git@" + "gitlab.com:o/r.git\n")
+        self.assertEqual(self.hits(), [])
+
+    def test_bad_terms_file_and_help_exit_codes(self):
+        import contextlib
+        import io
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ds.main([str(self.root), "--terms", str(self.root / "missing.txt")]), 2)
+            (self.root.parent / (self.root.name + "-bad.txt")).write_bytes(b"caf\xe9\n")
+            try:
+                self.assertEqual(ds.main([str(self.root), "--terms",
+                                          str(self.root.parent / (self.root.name + "-bad.txt"))]), 2)
+            finally:
+                (self.root.parent / (self.root.name + "-bad.txt")).unlink()
+            self.assertEqual(ds.main(["--help"]), 0)
+
+    def test_main_exit_codes(self):
+        self.assertEqual(ds.main([str(self.root)]), 0)
+        self.write("a.md", "jane.doe@" + "company.io\n")
+        self.assertEqual(ds.main([str(self.root)]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

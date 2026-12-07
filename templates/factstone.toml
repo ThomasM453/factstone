@@ -1,0 +1,25 @@
+# Factstone library settings. Put this file in the library root (beside INDEX.md).
+# Every value below is the built-in default: delete a line to keep the default, change it to override.
+# The library README's "Limits" section mirrors the four limits marked (mirrored); change both together.
+
+[limits]
+subject_max_bytes = 12000        # C5: largest subject file (mirrored)
+index_prune_lines = 120          # W3: INDEX prune budget, lines (a trigger, not a cap) (mirrored)
+index_prune_bytes = 12000        # W3: INDEX prune budget, bytes (mirrored)
+family_default = [10, 3000]      # W2: subjects, INDEX row bytes per family (mirrored)
+category_min_subjects = 2        # C11: a desk category holds at least this many subjects
+
+[limits.families]                # W2: declared wider families, e.g. recipe = [30, 6000]
+
+[exclusions]
+path_markers = []                # C7: path fragments no subject or INDEX line may cite, e.g. ["audit-team/", "/srv/clients"]
+
+[log]
+# verify_from = 2026-01-01       # C10: filing lines dated before this are exempt (default: every line is checked)
+# change_from = 2026-01-01       # C10: updated lines dated before this need no change: field
+purge_approver = "owner"         # C10: a purged LOG line must name this approver
+
+[search]
+search_first = "auto"            # off | auto | on; set "on" when the checker says W5 (the latch) (mirrored)
+subjects_threshold = 120         # auto turns on at this many subjects ... (mirrored)
+auto_rule = "count_or_w3"        # ... or when INDEX is over its prune budget (count_only ignores W3)

@@ -24,7 +24,7 @@ agent, which found and corrected several errors; only the corrected figures are 
 | Input | Value | Basis |
 |---|---|---|
 | Prices | a mid-tier model at API list price: $2 / M input, $10 / M output, cache reads $0.10 / M, cache writes 1.25× input | list prices; read as relative weights if you are on a subscription |
-| Library size | 60 subjects; INDEX ≈ 50 tokens a row; a subject ≈ 1,200–2,250 tokens | one real library |
+| Library size | 60 subjects; INDEX ≈ 50 tokens a row; a subject ≈ 1,200–2,250 tokens | one real library; 60 is a rounded base value (the library held 57 subjects when search was measured, [06](06-search-and-scaling.md)) |
 | Later steps in the session after a lookup | 15 | two sampled sessions (15–16 calls) |
 | Session prefix | ~160k tokens | two sampled sessions |
 | Share of later steps that rewrite the cache | 0–2% | bounded by the two samples (≤ ~5%) |

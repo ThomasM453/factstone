@@ -16,10 +16,10 @@ a key shape or a home-folder path, or one of your own private terms.
   just before it. Any other address at that domain is a hit (decision D36,
   [13](../13-decisions.md)).
 - Not checked: phone numbers, `Bearer ` tokens, long hex or base64 runs ([09](../09-security.md)).
-- Built-in hashed terms: `HASHED_TERMS` is an optional built-in list (empty as shipped) of SHA-256 hashes of
-  lower-cased words a repository must never contain. Every run splits each line into letter-and-digit runs, and
-  into runs joined by `-` or `_`, and hashes each, so the match is whole-word and case-insensitive, and the list does not publish the words (decision
-  D41, [13](../13-decisions.md)). Rule name in the report: `hashed-term`.
+- Built-in hashed terms: `HASHED_TERMS` holds SHA-256 hashes of lower-cased words this repository must never contain.
+  Every run splits each line into letter-and-digit runs, and into runs joined by `-` or `_`, and hashes each, so the
+  match is whole-word and case-insensitive, and the list does not publish the words (decision D41,
+  [13](../13-decisions.md)). Rule name in the report: `hashed-term`.
 - `--terms <file>` adds whole-word, case-sensitive private terms (names, internal project names). Keep that file outside
   the repository. The report gives `file:line` and the rule, never the matched text.
 

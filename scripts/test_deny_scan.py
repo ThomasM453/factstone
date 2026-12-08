@@ -121,7 +121,7 @@ class DenyScanTests(unittest.TestCase):
         self.assertEqual(found, [("a.md", "hashed-term"), ("b.md", "hashed-term")])
 
     def test_shipped_hashed_terms_are_sha256_hex(self):
-        self.assertIsInstance(ds.HASHED_TERMS, tuple)              # empty as shipped; any entry must be a hash
+        self.assertTrue(ds.HASHED_TERMS)
         for h in ds.HASHED_TERMS:
             self.assertRegex(h, r"^[0-9a-f]{64}$")
 

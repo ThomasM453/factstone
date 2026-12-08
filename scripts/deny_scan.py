@@ -5,9 +5,9 @@ Usage:  python scripts/deny_scan.py [folder] [--terms <file>]      (folder: defa
 The terms file holds one term per line (# comments allowed). Keep it OUTSIDE the repository: it is the list of what
 must not appear, so it must not be published either. A term matches case-sensitively, as a whole word (no letter or
 digit touching either end). The report gives file:line and the rule, never the matched text.
-HASHED_TERMS is an optional built-in list (empty as shipped) of terms a project must never publish, stored only as
-SHA-256 hashes of the lower-cased word so the list does not publish them either; every run checks them (whole word,
-any case). A hash does not stop someone who guesses a term from confirming it: keep names in the --terms file.
+HASHED_TERMS is a built-in list of terms this project must never publish, stored only as SHA-256 hashes of the
+lower-cased word so the list does not publish them either; every run checks them (whole word, any case). A hash does
+not stop someone who guesses a term from confirming it: keep private names in the --terms file.
 Exit 0 clean, 1 hits, 2 bad arguments. Stdlib only. Tests: test_deny_scan.py beside this file.
 """
 from __future__ import annotations
@@ -37,7 +37,9 @@ RULES = {
 # SHA-256 of a lower-cased word that must never appear in this tree: ASCII letters and digits, with `-` or `_` allowed
 # inside (no other characters, no spaces). Add one with:
 #   python -c "import hashlib; print(hashlib.sha256('<word>'.lower().encode()).hexdigest())"
-HASHED_TERMS: tuple[str, ...] = ()   # optional; empty as shipped
+HASHED_TERMS: tuple[str, ...] = (
+    "99cad1a0cbd06588bc89678eba8c4911ad0507f0b3d59263562d2321e8866812",
+)
 TOKENS = (re.compile(r"[A-Za-z0-9]+"),                                # plain runs
           re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?"))      # runs joined by - or _
 

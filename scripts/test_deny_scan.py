@@ -77,7 +77,10 @@ class DenyScanTests(unittest.TestCase):
         self.write("other.md", "write to jane.doe@" + "anthropic.com today\n")
         self.write("prefix.md", "x.noreply@" + "anthropic.com\n")
         self.write("suffix.md", "noreply@" + "anthropic.com.evil.io\n")
-        self.assertEqual(sorted(self.hits()), [("other.md", "email"), ("prefix.md", "email"), ("suffix.md", "email")])
+        self.write("bang.md", "ops!noreply@" + "anthropic.com\n")
+        self.write("quote.md", "a'noreply@" + "anthropic.com\n")
+        self.assertEqual(sorted(self.hits()), [("bang.md", "email"), ("other.md", "email"), ("prefix.md", "email"),
+                                               ("quote.md", "email"), ("suffix.md", "email")])
 
     def test_bad_terms_file_and_help_exit_codes(self):
         import contextlib

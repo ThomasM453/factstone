@@ -31,6 +31,20 @@ RULES = {
 }
 
 
+EXACT_ALLOWED = "noreply@anthropic.com"
+# Characters a real address may hold before the part the e-mail rule matches (RFC 5322 atext the rule leaves out).
+# Next to the exact allowed address they mean a different, longer address, so it is a hit.
+LOCAL_PART_EXTRA = set("!#$&'*/=?^{|}~")   # not the backtick: Markdown code spans wrap addresses
+
+
+def _allowed_email(line: str, m: re.Match) -> bool:
+    if not ALLOWED_EMAIL.search(m.group(0)):
+        return False
+    if m.group(0).lower() == EXACT_ALLOWED and m.start() > 0 and line[m.start() - 1] in LOCAL_PART_EXTRA:
+        return False
+    return True
+
+
 @dataclass
 class Hit:
     path: str
@@ -66,7 +80,7 @@ def scan(root, terms=()) -> list[Hit]:
         for n, line in enumerate(text.splitlines(), 1):
             for rule, rx in RULES.items():
                 for m in rx.finditer(line):
-                    if rule == "email" and ALLOWED_EMAIL.search(m.group(0)):
+                    if rule == "email" and _allowed_email(line, m):
                         continue
                     hits.append(Hit(rel, n, rule))
                     break

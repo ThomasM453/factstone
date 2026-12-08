@@ -12,7 +12,8 @@ a key shape or a home-folder path, or one of your own private terms.
   `/home/<name>`, `/Users/<name>` paths.
 - Allowed e-mail addresses: any address at the example domains (`example.com`, `.org`, `.net`), GitHub no-reply
   addresses, SSH remotes such as `git@github.com`, and exactly one other address, `noreply@anthropic.com` (the
-  co-author trailer of AI-assisted commits). Any other address at that domain is a hit (decision D36,
+  co-author trailer of AI-assisted commits), and not when a character an address may hold (such as `!` or `'`) sits
+  just before it. Any other address at that domain is a hit (decision D36,
   [13](../13-decisions.md)).
 - Not checked: phone numbers, `Bearer ` tokens, long hex or base64 runs ([09](../09-security.md)).
 - `--terms <file>` adds whole-word, case-sensitive private terms (names, internal project names). Keep that file outside

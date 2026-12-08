@@ -1,6 +1,6 @@
 # Factstone library settings. Put this file in the library root (beside INDEX.md).
 # Every value below is the built-in default: delete a line to keep the default, change it to override.
-# The library README's "Limits" section mirrors the four limits marked (mirrored); change both together.
+# The library README's "Limits" section mirrors the six settings marked (mirrored), in four lines; change both together.
 
 [limits]
 subject_max_bytes = 12000        # C5: largest subject file (mirrored)

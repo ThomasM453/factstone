@@ -1,1 +1,19 @@
+# Line endings: Git decides what is text, and text is stored and checked out with LF on every OS.
+# The tools and tests count bytes, so a CRLF checkout must not change them.
 * text=auto eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf
+*.txt  text eol=lf
+
+# Binary: never converted, never diffed as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.zip  binary
+*.gz   binary

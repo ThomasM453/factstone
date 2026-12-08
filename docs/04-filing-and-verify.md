@@ -39,17 +39,24 @@ is stopped only by the procedure. See [09](09-security.md).
    a `review_by` already past · open `flag` lines with no later `reviewed` line · findings the new material contradicts,
    or that are older and cover the same point · findings with no source or date, or still `[unverified]`, that the new
    material can now check. Use targeted greps, not a bulk read. Keep a list: found / will change / can't resolve (→ **Open**).
-   Then **take the snapshot** (Verify 1).
-3. **Write** the subject (≤ 12 KB): header, a refreshed Summary, Why it matters, Evidence level, findings each with a
+3. **Snapshot** before the first write (Verify 1).
+4. **Write** the subject (≤ 12 KB): header, a refreshed Summary, Why it matters, Evidence level, findings each with a
    source and date, Open. Summarise and link; never copy a whole source.
-4. **Supersede.** Every stale or contradicted finding: cut the old text verbatim into `_archive/STALE.md` with
+5. **Supersede.** Every stale or contradicted finding: cut the old text verbatim into `_archive/STALE.md` with
    "superseded by <source, date>"; keep only the current claim in the subject. Nothing is deleted.
-5. **Dates.** Set `last_verified` to today only if you actually checked; set `review_by`; add new sources.
-6. **INDEX row:** update the subject's one row (scope, status, date).
-7. **LOG line** with the sweep result, the `change:` kind and `verified:` ([03](03-library-format.md)). Mark resolved `flag` lines with a `reviewed` line.
-8. **Run the checker.** Fix every FAIL. Report W1 as a re-check list. W2 → families; W3 → INDEX prune ([05](05-growth.md)).
-   If the search tool is installed and its switch is due (W5), latch it ([06](06-search-and-scaling.md)).
-9. **Report** in a few lines: what was filed, its status, the sweep result ("stale sweep: nothing found" if nothing).
+6. **Dates.** Set `last_verified` to today only if you actually checked; set `review_by`; add new sources.
+7. **INDEX row:** update the subject's one row (scope, status, date).
+8. **LOG line** with the sweep result, the `change:` kind and `verified:` ([03](03-library-format.md)). Mark resolved `flag` lines with a `reviewed` line.
+9. **Compare** against the snapshot, naming the files you changed (Verify 2).
+10. **Audit**, when the filing creates a subject, raises a status or takes text out of a subject (Verify 3).
+11. **Record** the outcome in the LOG line's `verified:` field (Verify 4).
+12. **Run the checker.** Fix every FAIL. Report W1 as a re-check list. W2 → families; W3 → INDEX prune ([05](05-growth.md)).
+    If the search tool is installed and its switch is due (W5), latch it and run the compare and the checker again
+    ([06](06-search-and-scaling.md)).
+13. **Report** in a few lines: what was filed, its status, the sweep result ("stale sweep: nothing found" if nothing),
+    and how it was verified.
+
+The skill's `FILING.md` gives the same thirteen steps with the exact commands.
 
 ## Verify: every filing
 

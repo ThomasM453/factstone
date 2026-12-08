@@ -16,7 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules"}
-ALLOWED_EMAIL = re.compile(r"(?:@(?:example\.(?:com|org|net)|users\.noreply\.github\.com|anthropic\.com)"
+ALLOWED_EMAIL = re.compile(r"(?:@(?:example\.(?:com|org|net)|users\.noreply\.github\.com)"
+                           r"|^noreply@anthropic\.com"                    # the co-author trailer, this address only
                            r"|^git@(?:github|gitlab|bitbucket)\.(?:com|org))$", re.I)   # last: SSH remotes
 RULES = {
     # the domain starts with a letter, so image names like logo@2x.png are not addresses

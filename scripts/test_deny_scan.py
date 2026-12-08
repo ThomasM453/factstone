@@ -72,6 +72,13 @@ class DenyScanTests(unittest.TestCase):
         self.write("a.md", "logo@2x.png and git@" + "github.com:owner/repo.git and git@" + "gitlab.com:o/r.git\n")
         self.assertEqual(self.hits(), [])
 
+    def test_only_the_co_author_trailer_address_is_allowed_at_its_domain(self):
+        self.write("ok.md", "Co-Authored-By: Claude <noreply@" + "anthropic.com>\n")
+        self.write("other.md", "write to jane.doe@" + "anthropic.com today\n")
+        self.write("prefix.md", "x.noreply@" + "anthropic.com\n")
+        self.write("suffix.md", "noreply@" + "anthropic.com.evil.io\n")
+        self.assertEqual(sorted(self.hits()), [("other.md", "email"), ("prefix.md", "email"), ("suffix.md", "email")])
+
     def test_bad_terms_file_and_help_exit_codes(self):
         import contextlib
         import io

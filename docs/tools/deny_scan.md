@@ -1,6 +1,6 @@
 # scripts/deny_scan.py
 
-Last verified: 2026-12-08 against f671c40 (branch feat/launch-readiness; the code this doc describes is unchanged after it).
+Last verified: 2026-12-08 against bfb6c9c (branch feat/launch-readiness; the code this doc describes is unchanged after it).
 
 ## Purpose
 A publishing guard for this repository (and for any library you share): it fails when the tree holds an e-mail address,

@@ -14,7 +14,7 @@ Nothing here is promised by a date. Items are roughly in order.
 
 | Item | Why |
 |---|---|
-| **R1: exact Open notation** | accept only `## Open` or `**Open:**` (last match wins), so a paragraph starting with "Open…" is not mistaken for the Open block |
+| **Exact Open notation** | accept only `## Open` or `**Open:**` (last match wins), so a paragraph starting with "Open…" is not mistaken for the Open block |
 | **Measured cost numbers** | replace the modelled figures in [07](07-cost-model.md): cache rewrite share and steps per session across many sessions, real re-research cost, observed error rates |
 | **Source-hash drift checks** | store a hash of each cited source when audited; a later check flags subjects whose sources changed |
 | **Agent-vs-person verification marks** | record who verified each finding, so `verified` by a person can be told apart from `verified` by an agent |

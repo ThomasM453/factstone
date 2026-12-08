@@ -67,7 +67,7 @@ The cases are told as stories in [08](08-use-cases.md). Figures are $ per subjec
 ### Case A: niche static facts (3 uses a week; facts change about once every 2–4 years)
 
 How it stays fresh: the **stale sweep** runs whenever new research on the topic is filed (about 3 times a year), and a
-**check after each known event** (a major update) is assumed to catch 70% of changes within days. The research that
+**check after each known event** (such as a revised catalogue) is assumed to catch 70% of changes within days. The research that
 triggers sweeps is assumed to happen anyway and is not charged; each sweep is assumed to catch the change.
 
 | | Tokens $/yr | P(wrong) per use |
@@ -90,7 +90,7 @@ triggers sweeps is assumed to happen anyway and is not charged; each sweep is as
   the library once a wrong answer costs more than about $3.2–6.4 at $0.80 a filing, or $2.5–5.3 at measured filing costs,
   and only if the fetched page rarely contradicts the stored entry.
 
-### Case B: a developer's own measured benchmarks (1 use every 4 weeks, changes ~1× a year)
+### Case B: an engineer's own measured database benchmarks (1 use every 4 weeks, changes ~1× a year)
 
 | | Total at E = $2 | P(wrong) per use |
 |---|---|---|

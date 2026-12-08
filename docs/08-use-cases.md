@@ -5,18 +5,18 @@ under its assumptions. D and E are illustrations without modelled numbers.
 
 ---
 
-## A. The specialist and the niche static facts
+## A. The catalogue writer and the niche static facts
 
-**Who:** a writer who publishes guides in a niche field: a specialist hobby, a historical period, a narrow technical
-domain. Their writing thread checks the same niche facts about **3 times a week**. The facts rarely change, maybe once
-every few years, when a major update or a new source revises them. Model memory gets niche facts wrong most of the time (assumed: about 60%).
+**Who:** a writer at a regional museum who drafts object labels and catalogue entries. Their writing thread checks the
+same niche facts (dates, makers, materials of the collection's objects) about **3 times a week**. The facts rarely
+change, maybe once every few years, when a revised scholarly catalogue or a new source revises them. Model memory gets niche facts wrong most of the time (assumed: about 60%).
 
 **Before:** each writing session researches the fact again: about $0.26 of agent work each time, ~$40 a year on tokens. The
 research sometimes lands on an outdated or wrong page (assumed 8% of the time).
 
 **With the library:** the fact is filed once with its sources. Two things keep it fresh. Whenever the writer files new
 research on the topic, the stale sweep moves anything it contradicts into STALE and rewrites the current finding with
-validity context ("true since the 2025 revision"). And after a known event, such as a major update, the subject is
+validity context ("true since the 2025 catalogue revision"). And after a known event, such as a revised catalogue, the subject is
 re-checked within days (assumed to catch 70% of changes). Lookups cost about $16–21 a year, and the stored answer is wrong about 4–6% of the time: cheaper
 *and* less often wrong than re-research, at the assumed error rates and under the conditions in [07](07-cost-model.md)
 (facts change less than about once every 14 months; research on the topic is filed at least every 18 months or so).
@@ -26,18 +26,18 @@ the stored answer drifts to about one wrong answer in five, and re-research wins
 
 ---
 
-## B. The developer and the local benchmarks
+## B. The data engineer and the database benchmarks
 
-**Who:** a developer runs local language models on one workstation and measured tokens per second, memory fit and
-quality for several models. A planning thread needs these numbers about **once a month**. Hardware and drivers change
-them about **once a year**.
+**Who:** a data engineer measured query times, memory use and write throughput for several database configurations on
+one test server. A planning thread needs these numbers about **once a month**. Engine and server upgrades change them
+about **once a year**.
 
-**Before:** re-measure when needed: about $1 in tokens plus **30 minutes** of GPU and human time per run.
+**Before:** re-measure when needed: about $1 in tokens plus **30 minutes** of server and human time per run.
 
 **With the library:** the measurements are filed once as a `bench-` subject (status `verified`: measured, with the
 commands and dates as sources). Lookups cost ~$10 a year against ~$14 for re-measuring, and about **6.5 hours a year** of
-benchmarking are avoided. The answer is stale about 13% of the time (a driver update the developer didn't note), so the
-subject's Open says "re-check after a driver or runtime upgrade".
+benchmarking are avoided. The answer is stale about 13% of the time (an engine upgrade the engineer didn't note), so the
+subject's Open says "re-check after an engine or server upgrade".
 
 **Lesson:** the library is strongest for **expensive, slow-changing, own-measured facts**. It wins on tokens from about 6 uses a year.
 

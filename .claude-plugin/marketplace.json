@@ -1,0 +1,12 @@
+{
+  "name": "factstone",
+  "description": "Factstone: a sourced, dated research library for AI agents, as a Claude Code plugin.",
+  "owner": { "name": "The Factstone authors" },
+  "plugins": [
+    {
+      "name": "factstone",
+      "source": "./",
+      "description": "Consult and file into a Factstone research library: every finding sourced, dated, given a status and audited."
+    }
+  ]
+}

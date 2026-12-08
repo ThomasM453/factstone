@@ -5,11 +5,15 @@ Usage:  python scripts/deny_scan.py [folder] [--terms <file>]      (folder: defa
 The terms file holds one term per line (# comments allowed). Keep it OUTSIDE the repository: it is the list of what
 must not appear, so it must not be published either. A term matches case-sensitively, as a whole word (no letter or
 digit touching either end). The report gives file:line and the rule, never the matched text.
+HASHED_TERMS is an optional built-in list (empty as shipped) of terms a project must never publish, stored only as
+SHA-256 hashes of the lower-cased word so the list does not publish them either; every run checks them (whole word,
+any case). A hash does not stop someone who guesses a term from confirming it: keep names in the --terms file.
 Exit 0 clean, 1 hits, 2 bad arguments. Stdlib only. Tests: test_deny_scan.py beside this file.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 from dataclasses import dataclass
@@ -29,6 +33,13 @@ RULES = {
     "windows-home": re.compile(r"\b[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z]", re.I),
     "posix-home": re.compile(r"(?<![\w.])/(?:home|Users)/[A-Za-z]"),
 }
+
+# SHA-256 of a lower-cased word that must never appear in this tree: ASCII letters and digits, with `-` or `_` allowed
+# inside (no other characters, no spaces). Add one with:
+#   python -c "import hashlib; print(hashlib.sha256('<word>'.lower().encode()).hexdigest())"
+HASHED_TERMS: tuple[str, ...] = ()   # optional; empty as shipped
+TOKENS = (re.compile(r"[A-Za-z0-9]+"),                                # plain runs
+          re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?"))      # runs joined by - or _
 
 
 EXACT_ALLOWED = "noreply@anthropic.com"
@@ -68,8 +79,14 @@ def _files(root: Path):
             yield p, rel.as_posix()
 
 
-def scan(root, terms=()) -> list[Hit]:
+def _hashed_hit(line: str, hashed: frozenset) -> bool:
+    return any(hashlib.sha256(tok.lower().encode()).hexdigest() in hashed
+               for rx in TOKENS for tok in rx.findall(line))
+
+
+def scan(root, terms=(), hashed=None) -> list[Hit]:
     root = Path(root)
+    hashed = frozenset(HASHED_TERMS if hashed is None else hashed)
     term_res = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])") for t in terms]
     hits = []
     for p, rel in _files(root):
@@ -86,6 +103,8 @@ def scan(root, terms=()) -> list[Hit]:
                     break
             if any(rx.search(line) for rx in term_res):
                 hits.append(Hit(rel, n, "term"))
+            if hashed and _hashed_hit(line, hashed):
+                hits.append(Hit(rel, n, "hashed-term"))
     return hits
 
 

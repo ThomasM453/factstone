@@ -11,8 +11,9 @@ checker, and, when a subject is created, its status raised or text cut, an audit
 source of every new or changed finding. Old claims are moved to an archive, never deleted.
 It comes with a workspace design (a router thread plus one thread per role) that tells you where the library fits.
 
-> Status: draft, not yet released. The reference tools (standard-library Python 3.11+) are included, with unit tests, a
-> demo library and a CI workflow. See [docs/15-roadmap.md](docs/15-roadmap.md).
+> Status: v0.1, the first public version. It includes the method docs, the Claude Code skill (also installable as a
+> plugin), the reference tools (standard-library Python 3.11+) with unit tests, templates, a demo library and CI.
+> What comes next: [docs/15-roadmap.md](docs/15-roadmap.md).
 
 ## Who it's for
 
@@ -41,6 +42,23 @@ Many projects give agents a markdown wiki or a memory store. Factstone is built 
 We are explicit about the split: **structure is enforced by code; judgment (admission, honest status, whether an audit
 really happened) is enforced only by the procedure.** See [docs/04-filing-and-verify.md](docs/04-filing-and-verify.md).
 
+## Install in Claude Code (plugin)
+
+Get a copy of this repository first (clone or download): the quickstart's steps 1 and 4 use its `templates/` and
+`tools/`. Create the library folder (step 1 below), then, in a Claude Code session:
+
+```
+/plugin marketplace add factstone/factstone
+/plugin install factstone@factstone
+```
+
+Claude Code asks for the plugin's settings when you enable it (if it does not, run
+`/plugin configure factstone@factstone`): the **library folder** (required: the folder that holds `INDEX.md`), the
+Python command (default `python`; macOS and Linux usually need `python3`), the never-filed list (default: the list in
+the library README) and the owner (default `owner`, as in `factstone.toml`). Change them later with
+`/plugin configure`. The plugin brings the skill (`/factstone:factstone`) and its own copy of the tools, so step 2
+of the quickstart is done. Prefer a manual copy? Skip this section and follow step 2.
+
 ## 5-minute quickstart
 
 1. **Copy the library skeleton** from [`templates/`](templates/) into a folder your agents can read, e.g. `library/`:
@@ -49,7 +67,7 @@ really happened) is enforced only by the procedure.** See [docs/04-filing-and-ve
    lists (`Shared-Topics/`, `Project-A/`; rename or delete the `Project-A/` row first if you like), and save
    [`templates/example-subject.md`](templates/example-subject.md) as `Shared-Topics/sqlite-wal-mode.md`: the template
    INDEX and LOG already list it. A complete example: [`examples/demo-library/`](examples/demo-library/).
-2. **Add the skill.** Copy [`skill/factstone/`](skill/factstone/) into your agent's skills folder (Claude Code:
+2. **Add the skill** (skip if you installed the plugin). Copy [`skill/factstone/`](skill/factstone/) into your agent's skills folder (Claude Code:
    `.claude/skills/factstone/`) and replace its `{{...}}` placeholders (library path, tools path, Python command,
    never-filed list, owner). Its description is the trigger: "look up prior research before planning, designing or
    deciding something".

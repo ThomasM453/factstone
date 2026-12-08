@@ -31,9 +31,10 @@ A shared library that every agent thread reads is useful because it is trusted. 
 
 - Run a **deny-list scan** before every push. `scripts/deny_scan.py` ([tool doc](tools/deny_scan.md)) checks e-mail
   addresses, home-directory paths (`C:\Users\…`, `/home/…`, `/Users/…`), key shapes (`AKIA…`, `sk-…`, GitHub tokens
-  `ghp_…` and similar, `BEGIN … PRIVATE KEY`), and, with `--terms <file>`, your own list of names, usernames and project
-  names. It does **not** check phone numbers, `Bearer ` tokens or long hex or base64 runs: look for those yourself, or
-  add them to your own copy of the script.
+  `ghp_…` and similar, `BEGIN … PRIVATE KEY`), an optional built-in list of words that must never be published (stored
+  only as hashes; empty as shipped), and, with `--terms <file>`, your own list of names, usernames and project names.
+  It does **not** check phone numbers, `Bearer ` tokens or long hex or base64 runs: look for those yourself, or add
+  them to your own copy of the script.
 - Start the repository **private**; publish only after a review.
 - To publish the framework from a private library, **build fresh with no git history**. Never publish a cleaned copy of a
   repository whose history held real content.

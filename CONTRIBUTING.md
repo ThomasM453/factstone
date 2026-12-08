@@ -20,8 +20,12 @@ Thanks for helping. This project is small and deliberate; the rules below keep i
   python -m unittest discover -s tools -p "test_*.py"
   python -m unittest discover -s scripts -p "test_*.py"
   python tools/check_library.py examples/demo-library
+  python scripts/build_plugin.py --check
   python scripts/deny_scan.py .
   ```
+- The skill's source is `skill/factstone/`. After changing it, run `python scripts/build_plugin.py` to regenerate the
+  plugin copy in `plugin/skills/factstone/`; never edit the copy by hand. If you have Claude Code, also run
+  `claude plugin validate . --strict`.
 
 ## Docs
 

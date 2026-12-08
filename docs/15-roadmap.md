@@ -9,6 +9,8 @@ Nothing here is promised by a date. Items are roughly in order.
 - **Demo library**: `examples/demo-library`, three subjects from public documentation, passing the checker.
 - **CI**: tests on Linux, Windows and macOS, the checker and a search smoke test on the demo, and a deny-list scan.
 - **Skill files**: `skill/factstone/` (consult + filing) with placeholders for paths and the never-filed list.
+- **Claude Code plugin**: the repository is also a plugin marketplace (`/plugin marketplace add factstone/factstone`);
+  the plugin's skill is generated from `skill/factstone/` and asks for the library folder when enabled.
 
 ## Planned
 

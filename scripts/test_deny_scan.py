@@ -95,6 +95,46 @@ class DenyScanTests(unittest.TestCase):
                 (self.root.parent / (self.root.name + "-bad.txt")).unlink()
             self.assertEqual(ds.main(["--help"]), 0)
 
+    def test_hashed_terms_match_whole_tokens_any_case(self):
+        import hashlib
+        digest = hashlib.sha256(b"zorblax9").hexdigest()
+        self.write("url.md", "see https://github.com/ZorbLax9/repo\n")
+        self.write("plain.md", "zorblax9 was here\n")
+        self.write("longer.md", "zorblax99 and xzorblax9 are other words\n")
+        found = sorted((h.path, h.rule) for h in ds.scan(self.root, hashed=[digest]))
+        self.assertEqual(found, [("plain.md", "hashed-term"), ("url.md", "hashed-term")])
+
+    def test_hashed_term_report_never_prints_the_term(self):
+        import hashlib
+        self.write("a.md", "zorblax9\n")
+        text = ds.render(ds.scan(self.root, hashed=[hashlib.sha256(b"zorblax9").hexdigest()]))
+        self.assertIn("a.md:1  hashed-term", text)
+        self.assertNotIn("zorblax9", text.lower())
+
+    def test_hashed_terms_with_hyphen_or_underscore_match(self):
+        import hashlib
+        self.write("a.md", "see github.com/Old-Account/x\n")
+        self.write("b.md", "user old_account here\n")
+        self.write("c.md", "old account and old-accounts are other words\n")
+        hashed = [hashlib.sha256(b"old-account").hexdigest(), hashlib.sha256(b"old_account").hexdigest()]
+        found = sorted((h.path, h.rule) for h in ds.scan(self.root, hashed=hashed))
+        self.assertEqual(found, [("a.md", "hashed-term"), ("b.md", "hashed-term")])
+
+    def test_shipped_hashed_terms_are_sha256_hex(self):
+        self.assertIsInstance(ds.HASHED_TERMS, tuple)              # empty as shipped; any entry must be a hash
+        for h in ds.HASHED_TERMS:
+            self.assertRegex(h, r"^[0-9a-f]{64}$")
+
+    def test_shipped_hashed_terms_apply_by_default(self):
+        import hashlib
+        old = ds.HASHED_TERMS
+        ds.HASHED_TERMS = (hashlib.sha256(b"zorblax9").hexdigest(),)
+        try:
+            self.write("a.md", "github.com/zorblax9/x\n")
+            self.assertEqual(self.hits(), [("a.md", "hashed-term")])
+        finally:
+            ds.HASHED_TERMS = old
+
     def test_main_exit_codes(self):
         self.assertEqual(ds.main([str(self.root)]), 0)
         self.write("a.md", "jane.doe@" + "company.io\n")

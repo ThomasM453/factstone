@@ -1,0 +1,37 @@
+{
+  "name": "factstone",
+  "version": "0.1.0",
+  "description": "A research library your agents check before re-researching: plain markdown, every finding sourced, dated and given a status, with a filing procedure, a structure checker and an independent audit.",
+  "author": { "name": "The Factstone authors" },
+  "homepage": "https://github.com/factstone/factstone",
+  "repository": "https://github.com/factstone/factstone",
+  "license": "MIT",
+  "keywords": ["research", "knowledge-base", "markdown", "agent-memory", "fact-checking"],
+  "skills": ["./plugin/skills/"],
+  "userConfig": {
+    "library_path": {
+      "type": "directory",
+      "title": "Library folder",
+      "description": "Absolute path of your Factstone library: the folder that holds INDEX.md.",
+      "required": true
+    },
+    "python": {
+      "type": "string",
+      "title": "Python command",
+      "description": "How to start Python 3.11+ on this machine: python, python3 or py -3 (macOS and Linux usually need python3).",
+      "default": "python"
+    },
+    "never_filed": {
+      "type": "string",
+      "title": "Never-filed list",
+      "description": "What must never be filed in the library, in a few words. The default points at the library README.",
+      "default": "the classes listed under \"Never filed here\" in the library README"
+    },
+    "owner": {
+      "type": "string",
+      "title": "Owner",
+      "description": "Who approves purges and new top-level folders. Must match purge_approver under [log] in factstone.toml.",
+      "default": "owner"
+    }
+  }
+}

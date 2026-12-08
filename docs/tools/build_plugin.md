@@ -1,6 +1,6 @@
 # scripts/build_plugin.py (and the plugin manifests)
 
-Last verified: 2026-12-07 against 6ac6996 (branch feat/launch-readiness; the code this doc describes is unchanged after it).
+Last verified: 2026-12-08 against f671c40 (branch feat/launch-readiness; the code this doc describes is unchanged after it).
 
 ## Purpose
 Makes this repository installable as a Claude Code plugin (`/plugin marketplace add factstone/factstone`, then

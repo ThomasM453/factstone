@@ -17,13 +17,13 @@ import check_library as cl  # noqa: E402  (fails until the checker exists: expec
 import factstone_config as fc  # noqa: E402
 
 DEF = fc.DEFAULT
-TODAY = date(2026, 10, 15)
+TODAY = date(2025, 3, 15)
 
 GOOD_SUBJECT = """---
 subject: disk-cache-sizing
 status: partly-verified
-last_verified: 2026-10-15
-review_by: 2027-01-15
+last_verified: 2025-03-15
+review_by: 2025-06-15
 sources:
   - https://example.org/notes/disk-cache-benchmark
 ---
@@ -38,24 +38,24 @@ GOOD_INDEX = """# Index
 
 | Subject | What it covers | Status | Verified |
 |---|---|---|---|
-| [disk-cache-sizing](subjects/disk-cache-sizing.md) | sizing and fit | partly-verified | 2026-10-15 |
+| [disk-cache-sizing](subjects/disk-cache-sizing.md) | sizing and fit | partly-verified | 2025-03-15 |
 """
 
 GOOD_LOG = """# Log
 
-- 2026-10-15 · created · disk-cache-sizing · seed build · from benchmark notes · verified: snapshot + checker + audit (1 match)
+- 2025-03-15 · created · disk-cache-sizing · seed build · from benchmark notes · verified: snapshot + checker + audit (1 match)
 """
 
 SOURCE_LINE = "  - https://example.org/notes/disk-cache-benchmark\n"
 INDEX_HEADER = GOOD_INDEX.split("| [disk-cache-sizing]")[0]
-W1_SUBJECT = (GOOD_SUBJECT.replace("last_verified: 2026-10-15", "last_verified: 2026-07-01")
-              .replace("review_by: 2027-01-15", "review_by: 2026-10-01"))
-CUTOFF_CONFIG = "[log]\nverify_from = 2026-10-16\nchange_from = 2026-10-16\n"
+W1_SUBJECT = (GOOD_SUBJECT.replace("last_verified: 2025-03-15", "last_verified: 2024-11-29")
+              .replace("review_by: 2025-06-15", "review_by: 2025-03-01"))
+CUTOFF_CONFIG = "[log]\nverify_from = 2025-03-16\nchange_from = 2025-03-16\n"
 MARKER_CONFIG = '[exclusions]\npath_markers = ["audit-team", "c:/private", "/srv/clients", "board-notes.md"]\n'
 
 
 def family_row(name: str, pad: int = 0) -> str:
-    return f"| [{name}](subjects/{name}.md) | scope{'x' * pad} | partly-verified | 2026-10-15 |\n"
+    return f"| [{name}](subjects/{name}.md) | scope{'x' * pad} | partly-verified | 2025-03-15 |\n"
 
 
 def write_config(root: Path, text: str):
@@ -139,7 +139,7 @@ class CheckLibraryTests(unittest.TestCase):
         self.assertIn("C2", self.failed_ids(self.run_check()))
 
     def test_C3_index_link_to_missing_file_fails(self):
-        index = GOOD_INDEX + "| [ghost](subjects/ghost.md) | nothing | unverified | 2026-10-15 |\n"
+        index = GOOD_INDEX + "| [ghost](subjects/ghost.md) | nothing | unverified | 2025-03-15 |\n"
         make_library(self.root, index=index)
         self.assertIn("C3", self.failed_ids(self.run_check()))
 
@@ -158,10 +158,10 @@ class CheckLibraryTests(unittest.TestCase):
         self.assertIn("C4", self.failed_ids(self.run_check()))
 
     def test_C4_bad_or_future_date_fails(self):
-        make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT.replace("2026-10-15", "2026-13-01")})
+        make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT.replace("2025-03-15", "2025-13-01")})
         self.assertIn("C4", self.failed_ids(self.run_check()))
-        make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT.replace("last_verified: 2026-10-15",
-                                                                                   "last_verified: 2026-12-01")})
+        make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT.replace("last_verified: 2025-03-15",
+                                                                                   "last_verified: 2025-05-01")})
         self.assertIn("C4", self.failed_ids(self.run_check()))
 
     def test_C4_subject_name_must_match_file(self):
@@ -216,7 +216,7 @@ class CheckLibraryTests(unittest.TestCase):
         make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT,
                                           "disk-b": GOOD_SUBJECT.replace("disk-cache-sizing", "disk-b")},
                      index=GOOD_INDEX + "| [disk-b](subjects/disk-b.md) | see [x](subjects/disk-cache-sizing.md) "
-                                        "| partly-verified | 2026-10-15 |\n")
+                                        "| partly-verified | 2025-03-15 |\n")
         self.assertEqual(self.failed_ids(self.run_check()), set())
 
     # --- C7 excluded paths (configured in factstone.toml) ----------------------
@@ -294,7 +294,7 @@ class CheckLibraryTests(unittest.TestCase):
             self.assertIn("C4", self.failed_ids(self.run_check()), repl)
 
     def test_C4_inline_comment_quotes_and_unindented_list_ok(self):
-        text = (GOOD_SUBJECT.replace("review_by: 2027-01-15", "review_by: 2027-01-15   # default +3 months")
+        text = (GOOD_SUBJECT.replace("review_by: 2025-06-15", "review_by: 2025-06-15   # default +3 months")
                 .replace("status: partly-verified", 'status: "partly-verified"')
                 .replace("  - https://example.org", "- https://example.org"))
         make_library(self.root, subjects={"disk-cache-sizing": text})
@@ -309,19 +309,19 @@ class CheckLibraryTests(unittest.TestCase):
         self.assertIn("C2", self.failed_ids(self.run_check()))
 
     def test_C8_impossible_date_and_malformed_bullets_fail(self):
-        for bad in ("- 2026-13-45 · created · x\n", "* 2026-10-16 · created · x\n",
-                    "  - 2026-10-16 · created · x\n", "-2026-10-16 · created · x\n"):
+        for bad in ("- 2025-13-45 · created · x\n", "* 2025-03-16 · created · x\n",
+                    "  - 2025-03-16 · created · x\n", "-2025-03-16 · created · x\n"):
             make_library(self.root, log=GOOD_LOG + bad)
             self.assertIn("C8", self.failed_ids(self.run_check()), bad)
 
     # --- C10: filing LOG lines say how they were verified ----------------------
-    def c10(self, log_lines, config=None, today=date(2026, 10, 16)):
+    def c10(self, log_lines, config=None, today=date(2025, 3, 16)):
         make_library(self.root, log=GOOD_LOG + log_lines, config=config)
         return cl.check(self.root, today)
 
     def test_C10_filing_line_without_verified_fails(self):
         for action in ("created", "updated", "superseded", "purged"):
-            self.assertIn("C10", self.failed_ids(self.c10(f"- 2026-10-16 · {action} · disk-cache-sizing · t · note\n")),
+            self.assertIn("C10", self.failed_ids(self.c10(f"- 2025-03-16 · {action} · disk-cache-sizing · t · note\n")),
                           action)
 
     def test_C10_no_cutoff_by_default_every_filing_line_is_checked(self):
@@ -329,127 +329,127 @@ class CheckLibraryTests(unittest.TestCase):
         self.assertIn("C10", self.failed_ids(self.run_check()))
 
     def test_C10_filing_line_with_verified_passes(self):
-        report = self.c10("- 2026-10-16 · updated · disk-cache-sizing · t · note · change: minor · verified: snapshot + checker\n")
+        report = self.c10("- 2025-03-16 · updated · disk-cache-sizing · t · note · change: minor · verified: snapshot + checker\n")
         self.assertNotIn("C10", self.failed_ids(report))
 
     def test_C10_lines_before_configured_cutoff_and_flag_reviewed_exempt(self):
-        log = ("- 2026-10-15 · created · disk-cache-sizing · t · no clause yet\n"
-               "- 2026-10-16 · flag · disk-cache-sizing · t · looks stale\n"
-               "- 2026-10-16 · reviewed · disk-cache-sizing · t · flag closed\n")
+        log = ("- 2025-03-15 · created · disk-cache-sizing · t · no clause yet\n"
+               "- 2025-03-16 · flag · disk-cache-sizing · t · looks stale\n"
+               "- 2025-03-16 · reviewed · disk-cache-sizing · t · flag closed\n")
         self.assertNotIn("C10", self.failed_ids(self.c10(log, config=CUTOFF_CONFIG)))
         self.assertIn("C10", self.failed_ids(self.c10(log)))
 
     def test_C10_created_and_superseded_need_audit_purged_needs_approver(self):
-        bad = ("- 2026-10-16 · created · x · t · n · verified: snapshot + checker\n",
-               "- 2026-10-16 · superseded · x · t · n · verified: snapshot + checker\n",
-               "- 2026-10-16 · purged · x · t · n · verified: snapshot + checker\n")
-        good = ("- 2026-10-16 · created · x · t · n · verified: snapshot + checker + audit (3 match)\n",
-                "- 2026-10-16 · purged · x · t · owner OK in chat 2026-10-16 · verified: snapshot + checker\n")
+        bad = ("- 2025-03-16 · created · x · t · n · verified: snapshot + checker\n",
+               "- 2025-03-16 · superseded · x · t · n · verified: snapshot + checker\n",
+               "- 2025-03-16 · purged · x · t · n · verified: snapshot + checker\n")
+        good = ("- 2025-03-16 · created · x · t · n · verified: snapshot + checker + audit (3 match)\n",
+                "- 2025-03-16 · purged · x · t · owner OK in chat 2025-03-16 · verified: snapshot + checker\n")
         for line in bad:
             self.assertIn("C10", self.failed_ids(self.c10(line)), line)
         for line in good:
             self.assertNotIn("C10", self.failed_ids(self.c10(line)), line)
 
     def test_C10_purge_approver_word_from_config(self):
-        line = "- 2026-10-16 · purged · x · t · lead editor OK · verified: snapshot + checker\n"
+        line = "- 2025-03-16 · purged · x · t · lead editor OK · verified: snapshot + checker\n"
         self.assertIn("C10", self.failed_ids(self.c10(line)))
         self.assertNotIn("C10", self.failed_ids(self.c10(line, config='[log]\npurge_approver = "lead editor"\n')))
 
     def test_C10_empty_verified_clause_fails(self):
-        self.assertIn("C10", self.failed_ids(self.c10("- 2026-10-16 · updated · x · t · n · verified: \n")))
+        self.assertIn("C10", self.failed_ids(self.c10("- 2025-03-16 · updated · x · t · n · verified: \n")))
 
     def test_C10_capitalised_action_not_exempt(self):
-        self.assertIn("C10", self.failed_ids(self.c10("- 2026-10-16 · Created · x · t · n\n")))
+        self.assertIn("C10", self.failed_ids(self.c10("- 2025-03-16 · Created · x · t · n\n")))
 
     def c10_c8(self, lines, config=None):
         return self.failed_ids(self.c10(lines, config))
 
     def test_C10_superseded_good_line_passes(self):
         self.assertFalse({"C8", "C10"} & self.c10_c8(
-            "- 2026-10-16 · superseded · x · t · n · verified: snapshot + checker + audit (2 match / 1 fixed)\n"))
+            "- 2025-03-16 · superseded · x · t · n · verified: snapshot + checker + audit (2 match / 1 fixed)\n"))
 
     def test_C10_verified_clause_must_be_last_field(self):
-        for line in ("- 2026-10-16 · created · x · t · n · verified: snapshot + checker · note: audit skipped\n",
-                     "- 2026-10-16 · created · x · t · n · verified: snapshot + checker · audit pending\n",
-                     "- 2026-10-16 · updated · x · t · n · verified: snapshot + checker · later note\n"):
+        for line in ("- 2025-03-16 · created · x · t · n · verified: snapshot + checker · note: audit skipped\n",
+                     "- 2025-03-16 · created · x · t · n · verified: snapshot + checker · audit pending\n",
+                     "- 2025-03-16 · updated · x · t · n · verified: snapshot + checker · later note\n"):
             self.assertIn("C10", self.c10_c8(line), line)
 
     def test_C10_purged_names_approver_in_note_or_clause_case_insensitive(self):
         self.assertNotIn("C10", self.c10_c8(
-            "- 2026-10-16 · purged · x · t · Owner OK in chat 2026-10-16 · verified: snapshot + checker\n"))
+            "- 2025-03-16 · purged · x · t · Owner OK in chat 2025-03-16 · verified: snapshot + checker\n"))
         self.assertIn("C10", self.c10_c8(
-            "- 2026-10-16 · purged · x · the owner's research thread · n · verified: snapshot + checker\n"))
+            "- 2025-03-16 · purged · x · the owner's research thread · n · verified: snapshot + checker\n"))
 
     def test_C8_unknown_action_fails(self):
         for action in ("created (seed)", "created.", "create", "**created**", "created/updated", "deleted"):
-            self.assertIn("C8", self.c10_c8(f"- 2026-10-16 · {action} · x · t · n\n"), action)
+            self.assertIn("C8", self.c10_c8(f"- 2025-03-16 · {action} · x · t · n\n"), action)
         for action in ("created", "updated", "superseded", "purged", "flag", "reviewed", "Updated"):
-            line = f"- 2026-10-16 · {action} · x · t · owner OK · verified: snapshot + checker + audit (1 match)\n"
+            line = f"- 2025-03-16 · {action} · x · t · owner OK · verified: snapshot + checker + audit (1 match)\n"
             self.assertNotIn("C8", self.c10_c8(line), action)
 
     def test_C8_dates_must_not_go_backwards(self):
-        self.assertIn("C8", self.c10_c8("- 2026-10-16 · updated · x · t · n · verified: snapshot + checker\n"
-                                        "- 2026-10-15 · created · brand-new · t · backdated, no clause\n"))
-        self.assertNotIn("C8", self.c10_c8("- 2026-10-15 · updated · x · t · n\n- 2026-10-15 · flag · x · t · n\n"))
+        self.assertIn("C8", self.c10_c8("- 2025-03-16 · updated · x · t · n · verified: snapshot + checker\n"
+                                        "- 2025-03-15 · created · brand-new · t · backdated, no clause\n"))
+        self.assertNotIn("C8", self.c10_c8("- 2025-03-15 · updated · x · t · n\n- 2025-03-15 · flag · x · t · n\n"))
 
     def test_C10_updated_minor_passes_without_audit(self):
-        for line in ("- 2026-10-16 · updated · x · t · n · change: minor · verified: snapshot + checker\n",
-                     "- 2026-10-16 · updated · x · t · n · stale sweep: nothing found · change: minor · verified: snapshot + checker\n",
-                     "- 2026-10-16 · updated · x · t · n · Change: Minor · verified: snapshot + checker\n"):
+        for line in ("- 2025-03-16 · updated · x · t · n · change: minor · verified: snapshot + checker\n",
+                     "- 2025-03-16 · updated · x · t · n · stale sweep: nothing found · change: minor · verified: snapshot + checker\n",
+                     "- 2025-03-16 · updated · x · t · n · Change: Minor · verified: snapshot + checker\n"):
             self.assertFalse({"C8", "C10"} & self.c10_c8(line), line)
 
     def test_C10_updated_status_or_text_out_needs_audit(self):
         for kind in ("status", "text-out", "status+text-out", "minor+status"):
-            bad = f"- 2026-10-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker\n"
-            good = f"- 2026-10-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker + audit (2 match / 1 fixed)\n"
+            bad = f"- 2025-03-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker\n"
+            good = f"- 2025-03-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker + audit (2 match / 1 fixed)\n"
             self.assertIn("C10", self.c10_c8(bad), kind)
             self.assertFalse({"C8", "C10"} & self.c10_c8(good), kind)
 
     def test_C10_updated_without_or_misplaced_change_field_fails(self):
-        for line in ("- 2026-10-16 · updated · x · t · n · verified: snapshot + checker\n",                 # missing
-                     "- 2026-10-16 · updated · x · t · change: minor · n · verified: snapshot + checker\n",  # not the field before verified:
-                     "- 2026-10-16 · updated · x · t · n · change: big · verified: snapshot + checker\n",    # unknown kind
-                     "- 2026-10-16 · updated · x · t · n · change:  · verified: snapshot + checker\n",       # empty
-                     "- 2026-10-16 · updated · x · t · n · change: minor+ · verified: snapshot + checker\n", # dangling +
-                     "- 2026-10-16 · updated · x · verified: snapshot + checker\n"):                          # too few fields
+        for line in ("- 2025-03-16 · updated · x · t · n · verified: snapshot + checker\n",                 # missing
+                     "- 2025-03-16 · updated · x · t · change: minor · n · verified: snapshot + checker\n",  # not the field before verified:
+                     "- 2025-03-16 · updated · x · t · n · change: big · verified: snapshot + checker\n",    # unknown kind
+                     "- 2025-03-16 · updated · x · t · n · change:  · verified: snapshot + checker\n",       # empty
+                     "- 2025-03-16 · updated · x · t · n · change: minor+ · verified: snapshot + checker\n", # dangling +
+                     "- 2025-03-16 · updated · x · verified: snapshot + checker\n"):                          # too few fields
             self.assertIn("C10", self.c10_c8(line), line)
 
     def test_C10_change_field_not_required_before_cutoff_or_on_other_actions(self):
-        for line in ("- 2026-10-15 · updated · x · t · n\n",
-                     "- 2026-10-15 · updated · x · t · n · verified: snapshot + checker\n",
-                     "- 2026-10-16 · created · x · t · n · verified: snapshot + checker + audit (1 match)\n",
-                     "- 2026-10-16 · created · x · t · n · change: minor · verified: snapshot + checker + audit (1 match)\n",
-                     "- 2026-10-16 · superseded · x · t · n · verified: snapshot + checker + audit (1 match)\n",
-                     "- 2026-10-16 · purged · x · t · owner OK in chat · verified: snapshot + checker\n",
-                     "- 2026-10-16 · flag · x · t · n\n"):
+        for line in ("- 2025-03-15 · updated · x · t · n\n",
+                     "- 2025-03-15 · updated · x · t · n · verified: snapshot + checker\n",
+                     "- 2025-03-16 · created · x · t · n · verified: snapshot + checker + audit (1 match)\n",
+                     "- 2025-03-16 · created · x · t · n · change: minor · verified: snapshot + checker + audit (1 match)\n",
+                     "- 2025-03-16 · superseded · x · t · n · verified: snapshot + checker + audit (1 match)\n",
+                     "- 2025-03-16 · purged · x · t · owner OK in chat · verified: snapshot + checker\n",
+                     "- 2025-03-16 · flag · x · t · n\n"):
             self.assertNotIn("C10", self.c10_c8(line, CUTOFF_CONFIG), line)
 
     def test_C10_change_cutoff_separate_from_verify_cutoff(self):
-        line = "- 2026-10-16 · updated · x · t · n · verified: snapshot + checker\n"
+        line = "- 2025-03-16 · updated · x · t · n · verified: snapshot + checker\n"
         self.assertIn("C10", self.c10_c8(line))
-        self.assertNotIn("C10", self.c10_c8(line, "[log]\nchange_from = 2026-11-01\n"))
+        self.assertNotIn("C10", self.c10_c8(line, "[log]\nchange_from = 2025-04-01\n"))
 
     def test_C10_missing_verified_reported_once_on_updated_line(self):
-        detail = self.detail(self.c10("- 2026-10-16 · updated · x · t · n · change: minor\n"), "C10")
+        detail = self.detail(self.c10("- 2025-03-16 · updated · x · t · n · change: minor\n"), "C10")
         self.assertEqual(detail.count("line 4"), 1, detail)
         self.assertIn("verified", detail)
 
     def test_C10_detail_names_the_kind(self):
         detail = self.detail(self.c10(
-            "- 2026-10-16 · updated · x · t · n · change: text-out · verified: snapshot + checker\n"), "C10")
+            "- 2025-03-16 · updated · x · t · n · change: text-out · verified: snapshot + checker\n"), "C10")
         self.assertIn("change: text-out without audit", detail)
         self.assertNotIn("needs 'change:", detail)
 
     def test_C10_unknown_or_dangling_kind_reports_the_missing_vocabulary(self):
         for kind in ("minor+typo", "minor+", "+minor", "big", ""):
             detail = self.detail(self.c10(
-                f"- 2026-10-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker + audit (1 match)\n"),
+                f"- 2025-03-16 · updated · x · t · n · change: {kind} · verified: snapshot + checker + audit (1 match)\n"),
                 "C10")
             self.assertIn("needs 'change:", detail, repr(kind))
 
     def test_C10_duplicate_change_field_fails(self):
         detail = self.detail(self.c10(
-            "- 2026-10-16 · updated · x · t · n · change: status · change: minor · verified: snapshot + checker\n"), "C10")
+            "- 2025-03-16 · updated · x · t · n · change: status · change: minor · verified: snapshot + checker\n"), "C10")
         self.assertIn("more than one 'change:'", detail)
 
     def test_W3_counts_bytes_on_disk(self):
@@ -468,7 +468,7 @@ class CheckLibraryTests(unittest.TestCase):
 
     def test_C4_empty_date_reported_once(self):
         make_library(self.root, subjects={"disk-cache-sizing": GOOD_SUBJECT.replace(
-            "last_verified: 2026-10-15", "last_verified:")})
+            "last_verified: 2025-03-15", "last_verified:")})
         self.assertEqual(self.detail(self.run_check(), "C4").count("last_verified"), 1)
 
     def test_render_lists_every_item(self):
@@ -531,7 +531,7 @@ LAYOUT_SUBJECTS = {"Shared-Topics/shared-a.md": "shared-a", "Field Notes/field-a
 
 
 def layout_row(link: str, slug: str) -> str:
-    return f"| [{slug}]({link}) | scope | partly-verified | 2026-10-15 |\n"
+    return f"| [{slug}]({link}) | scope | partly-verified | 2025-03-15 |\n"
 
 
 TABLE = "| Subject | What it covers | Status | Verified |\n|---|---|---|---|\n"
@@ -923,7 +923,7 @@ class FamilyWarningTests(unittest.TestCase):
         report = self.check()
         self.assertEqual(len(report.warnings), 1, report.render())
         self.assertEqual(report.warnings[0][0], "W1")
-        self.assertTrue(report.warnings[0][1].startswith("disk-cache-sizing.md: review_by 2026-10-01 has passed"))
+        self.assertTrue(report.warnings[0][1].startswith("disk-cache-sizing.md: review_by 2025-03-01 has passed"))
 
     def test_family_stats_counts_line_once_for_first_link(self):
         line = "| [disk-a](subjects/disk-a.md) see [recipe-b](subjects/recipe-b.md) | u | d |\n"
@@ -976,9 +976,9 @@ class FamilyWarningTests(unittest.TestCase):
         self.assertTrue(report.ok)
 
     def test_W5_stays_after_a_prune_via_log(self):
-        log = (GOOD_LOG + "- 2026-10-15 · updated · library · setup · new tools/search_library.py (search-first auto) · "
+        log = (GOOD_LOG + "- 2025-03-15 · updated · library · setup · new tools/search_library.py (search-first auto) · "
                "change: minor · verified: snapshot\n"
-               "- 2026-10-15 · updated · library · t · INDEX prune: 2 scope lines rewritten · change: minor · verified: x\n")
+               "- 2025-03-15 · updated · library · t · INDEX prune: 2 scope lines rewritten · change: minor · verified: x\n")
         make_library(self.root, log=log)                     # INDEX back under budget after the prune
         w5 = self.warns(self.check(), "W5")
         self.assertEqual(len(w5), 1)
@@ -986,15 +986,15 @@ class FamilyWarningTests(unittest.TestCase):
 
     def test_W5_any_prune_counts_without_a_rollout_line(self):
         # A library built from the templates has no rollout line: a prune that hid W3 must still keep W5.
-        log = GOOD_LOG + "- 2026-10-15 · updated · library · t · INDEX prune: 3 scope lines · change: minor · verified: x\n"
+        log = GOOD_LOG + "- 2025-03-15 · updated · library · t · INDEX prune: 3 scope lines · change: minor · verified: x\n"
         make_library(self.root, log=log)
         w5 = self.warns(self.check(), "W5")
         self.assertEqual(len(w5), 1)
         self.assertIn("INDEX prune", w5[0])
 
     def test_W5_prune_before_rollout_does_not_count(self):
-        log = (GOOD_LOG + "- 2026-10-15 · updated · library · t · INDEX prune: 1 scope line · change: minor · verified: x\n"
-               "- 2026-10-15 · updated · library · setup · new tools/search_library.py · change: minor · verified: s\n")
+        log = (GOOD_LOG + "- 2025-03-15 · updated · library · t · INDEX prune: 1 scope line · change: minor · verified: x\n"
+               "- 2025-03-15 · updated · library · setup · new tools/search_library.py · change: minor · verified: s\n")
         make_library(self.root, log=log)
         self.assertEqual(self.warns(self.check(), "W5"), [])
 

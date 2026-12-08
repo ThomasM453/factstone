@@ -100,7 +100,7 @@ class SnapshotLibraryTests(unittest.TestCase):
         self.save()
         self.edit_subject()
         self.append("INDEX.md", "| new row |\n")
-        self.append("LOG.md", f"- 2026-10-16 · updated · {SLUG} · t · n · verified: snapshot + checker\n")
+        self.append("LOG.md", f"- 2025-03-16 · updated · {SLUG} · t · n · verified: snapshot + checker\n")
         self.append("_archive/STALE.md", "\n## entry three\nold claim C\n")
         code, out = self.compare(expect=[f"subjects/{SLUG}.md"])
         self.assertEqual(code, 0, out)
@@ -155,7 +155,7 @@ class SnapshotLibraryTests(unittest.TestCase):
         self.save()
         p = self.root / "LOG.md"
         p.write_text(GOOD_LOG.replace("from benchmark notes", "from benchmark notes (rewritten)")
-                     + "- 2026-10-16 · updated · x · t · n · verified: snapshot + checker\n", encoding="utf-8")
+                     + "- 2025-03-16 · updated · x · t · n · verified: snapshot + checker\n", encoding="utf-8")
         code, out = self.compare()
         self.assertEqual(code, 1, out)
         self.assertIn("LOG.md is append-only", out)
@@ -255,7 +255,7 @@ class SnapshotLibraryTests(unittest.TestCase):
         self.write_log(GOOD_LOG.rstrip("\n"))                            # no final newline
         self.save()
         self.write_log(GOOD_LOG.rstrip("\n") + " · later edit\n"
-                       "- 2026-10-16 · updated · y · t · n · verified: snapshot + checker\n")
+                       "- 2025-03-16 · updated · y · t · n · verified: snapshot + checker\n")
         code, out = self.compare()
         self.assertEqual(code, 1, out)
         self.assertIn("LOG.md is append-only", out)
@@ -263,7 +263,7 @@ class SnapshotLibraryTests(unittest.TestCase):
     def test_crlf_only_rewrite_of_log_is_not_an_edit(self):
         self.write_log(GOOD_LOG)
         self.save()
-        self.write_log(GOOD_LOG + "- 2026-10-16 · updated · y · t · n · verified: snapshot + checker\n", "\r\n")
+        self.write_log(GOOD_LOG + "- 2025-03-16 · updated · y · t · n · verified: snapshot + checker\n", "\r\n")
         code, out = self.compare()
         self.assertEqual(code, 0, out)
         self.write_log(GOOD_LOG, "\r\n")                                 # CRLF only, nothing appended
@@ -271,14 +271,14 @@ class SnapshotLibraryTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_append_only_files_keep_text_beyond_cap(self):
-        big = GOOD_LOG + "".join(f"- 2026-10-15 · updated · s{i} · t · {'n' * 80}\n" for i in range(1000))
+        big = GOOD_LOG + "".join(f"- 2025-03-15 · updated · s{i} · t · {'n' * 80}\n" for i in range(1000))
         self.assertGreater(len(big.encode()), sl.TEXT_MAX_BYTES)
         self.write_log(big)
         (self.root / "AUDIT.md").write_bytes(b"# Audit\n" + b"a" * (sl.TEXT_MAX_BYTES + 10) + b"\n")
         data = json.loads(Path(self.save()).read_text(encoding="utf-8"))
         self.assertIsNotNone(data["files"]["LOG.md"]["text"])
         self.assertIsNone(data["files"]["AUDIT.md"]["text"])
-        self.append("LOG.md", "- 2026-10-16 · updated · y · t · n · verified: snapshot + checker\n")
+        self.append("LOG.md", "- 2025-03-16 · updated · y · t · n · verified: snapshot + checker\n")
         code, out = self.compare()
         self.assertEqual(code, 0, out)
         self.append("AUDIT.md", "more\n")                                # over-cap non-log file: hash still compared
@@ -292,7 +292,7 @@ class SnapshotLibraryTests(unittest.TestCase):
     def test_append_only_non_utf8_message(self):
         self.save()
         p = self.root / "LOG.md"
-        p.write_bytes(p.read_bytes() + "- 2026-10-16 · caf\xe9\n".encode("cp1252"))
+        p.write_bytes(p.read_bytes() + "- 2025-03-16 · caf\xe9\n".encode("cp1252"))
         code, out = self.compare()
         self.assertEqual(code, 1, out)
         self.assertIn("LOG.md is no longer UTF-8 text (or over the size cap)", out)

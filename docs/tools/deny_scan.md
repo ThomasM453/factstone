@@ -1,6 +1,6 @@
 # scripts/deny_scan.py
 
-Last verified: 2026-12-06 against v0.1, the first public version.
+Last verified: 2026-12-07 against db6ccd0 (branch fix/prepublish-nits; the code this doc describes is unchanged after it).
 
 ## Purpose
 A publishing guard for this repository (and for any library you share): it fails when the tree holds an e-mail address,

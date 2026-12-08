@@ -1,6 +1,6 @@
 # tools/check_library.py
 
-Last verified: 2026-12-06 against v0.1, the first public version.
+Last verified: 2026-12-07 against db6ccd0 (branch fix/prepublish-nits; the code this doc describes is unchanged after it).
 
 ## Purpose
 The structure checker. It answers "is this library well formed?" after every filing: items C1–C11 fail the run,

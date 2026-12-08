@@ -8,7 +8,7 @@ trouble people have with agent "memory" comes from mixing them.
 | **Rules** | What must always or never happen? | "Never send email without approval." | every session | `CLAUDE.md`, rule files, settings |
 | **Project state** | Where are we? | "Step 3 is done; waiting on review." | first read of a session in that project | status files, decision logs, inbox notes |
 | **Memory** | What facts about the user and setup should every session know? | "Tests run with `pytest -q`." | every session (small index) | the agent's memory folder |
-| **Library** (Factstone) | What did earlier research already find about a general subject? | "Model X runs at about N tokens/s on a consumer GPU (measured, date, source)." | only when a question needs it | the library folder |
+| **Library** (Factstone) | What did earlier research already find about a general subject? | "In WAL mode, SQLite readers do not block the writer (documented, date, source)." | only when a question needs it | the library folder |
 
 ## What the library is
 
